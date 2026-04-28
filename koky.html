@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>⚗️ Chemistry Code Quiz</title>
+
+  <!-- MathJax for equations -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']]
+      }
+    };
+  </script>
+  <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    html, body {
+      min-height: 100%;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      color: #222;
+      background: linear-gradient(135deg, #7ec8e3, #b9e9ff, #87ceeb, #d7f4ff);
+      background-size: 400% 400%;
+      animation: skyMove 12s ease infinite;
+      overflow-x: hidden;
+    }
+
+    @keyframes skyMove {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* Watermark */
+    .watermark {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      display: flex;
+      flex-wrap: wrap;
+      align-content: center;
+      justify-content: center;
+      gap: 0px 20px;
+      overflow: visible;
+    }
+
+    .watermark span {
+      color: rgba(3, 22, 56, 0.055);
+      font-size: clamp(24px, 6vw, 62px);
+      font-weight: 900;
+      transform: rotate(-25deg);
+      white-space: nowrap;
+    }
+
+    /* Animated chemistry background */
+    .chem-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .chem-icon {
+      position: absolute;
+      bottom: -80px;
+      font-size: 34px;
+      opacity: 0.16;
+      animation: floatChem linear infinite;
+      filter: drop-shadow(0 2px 2px rgba(0,0,0,0.12));
+    }
+
+    @keyframes floatChem {
+      0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+      10% { opacity: 0.18; }
+      90% { opacity: 0.18; }
+      100% { transform: translateY(-120vh) rotate(360deg); opacity: 0; }
+    }
+
+    .page {
+      position: relative;
+      z-index: 2;
+      max-width: 930px;
+      margin: 24px auto;
+      padding: 0 14px 24px;
+    }
+
+    .main-card {
+      background: rgba(255,255,255,0.96);
+      border-radius: 20px;
+      box-shadow: 0 10px 35px rgba(0,0,0,0.18);
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.8);
+    }
+
+    header {
+      text-align: center;
+      padding: 26px 18px 18px;
+      background: linear-gradient(135deg, #eaf8ff, #ffffff);
+      border-bottom: 1px solid #d9ecff;
+    }
+
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 30px;
+      font-weight: 900;
+      color: #0b4ea2;
+      letter-spacing: 0.5px;
+    }
+
+    .logo span:first-child { font-size: 48px; }
+
+    .prepared {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 8px 18px;
+      border-radius: 999px;
+      background: #f3e5f5;
+      color: #6a1b9a;
+      font-weight: 800;
+      font-size: 15px;
+    }
+
+    .subtitle { margin-top: 10px; color: #1504d0; font-size: 18px; }
+
+    .content { padding: 24px; }
+
+    /* Login */
+    #loginScreen {
+      max-width: 450px;
+      margin: 18px auto;
+      text-align: center;
+      padding: 22px 10px;
+    }
+
+    #loginScreen h2 { color: #0b5ed7; margin-bottom: 22px; font-size: 22px; }
+    .form-group { text-align: left; margin-bottom: 16px; }
+    label.form-label { display: block; font-weight: 800; margin-bottom: 7px; color: #263238; }
+
+    input[type="text"], input[type="email"], textarea {
+      width: 100%;
+      padding: 13px 14px;
+      border: 2px solid #90caf9;
+      border-radius: 12px;
+      outline: none;
+      font-size: 15px;
+      user-select: text;
+      -webkit-user-select: text;
+      background: #fff;
+      font-family: inherit;
+    }
+
+    input[type="text"]:focus, input[type="email"]:focus, textarea:focus {
+      border-color: #0b5ed7;
+      box-shadow: 0 0 0 3px rgba(11,94,215,0.15);
+    }
+
+    .error { display: none; color: #c62828; font-size: 13px; margin-top: 6px; font-weight: 700; }
+
+    .btn {
+      border: none;
+      cursor: pointer;
+      border-radius: 12px;
+      padding: 13px 26px;
+      font-size: 16px;
+      font-weight: 900;
+      transition: 0.2s ease;
+    }
+
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(0,0,0,0.16); }
+    .btn-primary { background: linear-gradient(135deg, #0b5ed7, #0d47a1); color: #fff; }
+    .btn-success { background: linear-gradient(135deg, #2e7d32, #43a047); color: #fff; }
+    .btn-purple { background: linear-gradient(135deg, #6a1b9a, #8e24aa); color: #fff; }
+    .btn-danger { background: linear-gradient(135deg, #c62828, #e53935); color: #fff; }
+
+    /* Quiz */
+    #quizScreen, #resultScreen { display: none; }
+
+    .student-bar {
+      display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      background: #e3f2fd; border: 1px solid #90caf9; padding: 12px 15px;
+      border-radius: 12px; margin-bottom: 14px; font-size: 14px;
+    }
+    .student-bar strong { color: #0d47a1; }
+
+    .timer { text-align: center; color: #0d47a1; font-size: 17px; font-weight: 900; margin-bottom: 10px; }
+
+    .progress-text { text-align: center; color: #444; font-weight: 900; margin-bottom: 8px; font-size: 14px; }
+    .progress-wrap { height: 14px; background: #d9d9d9; border-radius: 99px; overflow: hidden; margin-bottom: 20px; }
+    .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #0b5ed7, #42a5f5); transition: width 0.35s ease; }
+
+    .question-card {
+      background: #fff; border-radius: 18px; border: 1px solid #dbe3ef;
+      box-shadow: 0 3px 15px rgba(0,0,0,0.08); padding: 24px; animation: fadeIn 0.35s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .question-card h3 { color: #b71c1c; font-size: 18px; line-height: 1.6; margin-bottom: 16px; }
+    .question-extra { margin: 12px 0 16px; }
+
+    .options { display: grid; gap: 10px; margin-top: 12px; }
+    .option {
+      display: flex; align-items: flex-start; gap: 10px; padding: 13px 14px;
+      border: 2px solid #cfd8dc; border-radius: 12px; cursor: pointer; color: #0b2f6b;
+      background: #fff; font-weight: 800; line-height: 1.4; transition: 0.2s ease;
+    }
+    .option:hover { background: #eef6ff; border-color: #5c9ded; }
+    .option input { margin-top: 3px; accent-color: #0b5ed7; }
+    .option.selected { background: #e3f2fd; border-color: #0b5ed7; color: #082d73; }
+
+    .navigation { text-align: center; margin-top: 20px; }
+
+    /* Results */
+    .score-box { text-align: center; padding: 22px; border-radius: 18px; margin-bottom: 20px; background: #e8f5e9; color: #1b5e20; border: 1px solid #a5d6a7; }
+    .score-box h2 { margin-bottom: 8px; font-size: 28px; }
+
+    .review-card { background: #fff; border-radius: 16px; border: 1px solid #dbe3ef; padding: 18px; margin-bottom: 16px; box-shadow: 0 2px 12px rgba(0,0,0,0.06); }
+    .review-card h3 { color: #b71c1c; font-size: 16px; line-height: 1.5; margin-bottom: 12px; }
+    .review-option { padding: 9px 12px; border-radius: 10px; margin: 7px 0; border: 1px solid #d0d7e2; color: #0b2f6b; font-weight: 800; background: #fff; }
+    .review-option.correct-answer { background: #e3f2fd; border-color: #0b5ed7; color: #082d73; }
+    .review-option.wrong-answer { background: #ffebee; border-color: #c62828; color: #b71c1c; }
+
+    .essay-answer-box { background: #fdf5e6; border: 1px solid #fbc02d; padding: 12px; border-radius: 10px; margin-bottom: 10px; font-style: italic; }
+
+    .explanation { margin-top: 12px; padding: 13px; border-left: 5px solid #0b5ed7; background: #f1f8ff; border-radius: 10px; line-height: 1.6; font-size: 14px; }
+    .correct-mark { color: #2e7d32; font-weight: 900; }
+    .wrong-mark { color: #c62828; font-weight: 900; }
+
+    table.q-table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14px; overflow: hidden; border-radius: 12px; }
+    .q-table th { background: #1565c0; color: #fff; padding: 9px; border: 1px solid #90caf9; }
+    .q-table td { padding: 8px; border: 1px solid #c5cae9; text-align: center; }
+    .q-table tr:nth-child(even) td { background: #eef3ff; }
+
+    .equation { background: #fffde7; border-left: 4px solid #f9a825; padding: 10px 12px; border-radius: 8px; margin-top: 8px; }
+    .diagram-box { background: #f1f8ff; border: 1px solid #90caf9; border-radius: 12px; padding: 14px; overflow-x: auto; text-align: center; }
+
+    /* Flow Diagrams */
+    .flow-row { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+    .flow-box { background: #fff; border: 2px solid #1565c0; border-radius: 8px; padding: 8px 14px; font-weight: bold; font-size: 13px; text-align: center; }
+    .flow-arrow { font-size: 20px; color: #555; padding: 0 4px; text-align: center; }
+    .flow-label { font-size: 11px; color: #c62828; font-style: italic; }
+
+    footer { margin-top: 18px; background: rgba(255,255,255,0.96); border-radius: 18px; padding: 16px; text-align: center; box-shadow: 0 6px 25px rgba(0,0,0,0.13); }
+    footer p { color: #333; font-weight: 800; margin-bottom: 12px; }
+    .footer-tools { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
+    .tool-link { text-decoration: none; color: #fff; padding: 11px 16px; border-radius: 999px; font-weight: 900; display: inline-flex; align-items: center; gap: 7px; transition: 0.2s ease; }
+    .tool-link:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.18); }
+    .whatsapp { background: #25d366; }
+    .call { background: #0b5ed7; }
+    .email { background: #6a1b9a; }
+
+    .security-overlay { display: none; position: fixed; inset: 0; z-index: 99999; background: rgba(0,0,0,0.92); color: #fff; align-items: center; justify-content: center; text-align: center; padding: 25px; font-size: 24px; font-weight: 900; }
+
+    @media print { body * { visibility: hidden !important; } body::before { content: "Printing is disabled for this protected quiz."; visibility: visible !important; display: block; color: #c62828; font-size: 28px; font-weight: bold; text-align: center; margin-top: 80px; } }
+    @media (max-width: 600px) { .content { padding: 16px; } .question-card { padding: 17px; } .question-card h3 { font-size: 16px; } .option { font-size: 14px; } .logo span:first-child { font-size: 40px; } }
+  </style>
+</head>
+
+<body>
+  <div class="security-overlay" id="securityOverlay">
+    Protected Chemistry Code Quiz<br />
+    Copy / Print / Screenshot shortcuts are disabled.
+  </div>
+
+  <div class="watermark" aria-hidden="true">
+    <span>Prof. / Ayman Mansour</span><span>Prof. / Ayman Mansour</span>
+    <span>Prof. / Ayman Mansour</span><span>Prof. / Ayman Mansour</span>
+    <span>Prof. / Ayman Mansour</span><span>Prof. / Ayman Mansour</span>
+    <span>Prof. / Ayman Mansour</span><span>Prof. / Ayman Mansour</span>
+    <span>Prof. / Ayman Mansour</span><span>Prof. / Ayman Mansour</span>
+    <span>Prof. / Ayman Mansour</span><span>Prof. / Ayman Mansour</span>
+    <span>Prof. / Ayman Mansour</span><span>Prof. / Ayman Mansour</span>
+    <span>Prof. / Ayman Mansour</span><span>Prof. / Ayman Mansour</span>
+    <span>Prof. / Ayman Mansour</span><span>Prof. / Ayman Mansour</span>
+    <span>Prof. / Ayman Mansour</span><span>Prof. / Ayman Mansour</span>
+    <span>Prof. / Ayman Mansour</span><span>Prof. / Ayman Mansour</span>
+    <span>Prof. / Ayman Mansour</span><span>Prof. / Ayman Mansour</span>
+    <span>Prof. / Ayman Mansour</span><span>Prof. / Ayman Mansour</span>
+    <span>Prof. / Ayman Mansour</span><span>Prof. / Ayman Mansour</span>
+  </div>
+
+  <div class="chem-bg" id="chemBg" aria-hidden="true"></div>
+
+  <div class="page">
+    <div class="main-card">
+      <header>
+        <div class="logo">
+          <span>⚗️</span>
+          <span>Chemistry Code</span>
+        </div>
+        <div class="prepared">Prepared by Prof. / Ayman Mansour</div>
+        <p class="subtitle">Model (1) with complete answer with explination (2025/2026)— 3rd secondary </p>
+      </header>
+
+      <main class="content">
+        <!-- Login Screen -->
+        <section id="loginScreen">
+          <h2>📝 Enter Your Information to Start</h2>
+          <div class="form-group">
+            <label class="form-label" for="studentName">👤 Student Name</label>
+            <input id="studentName" type="text" placeholder="Enter your full name" autocomplete="name" />
+            <div class="error" id="nameError">Please enter your student name.</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="studentEmail">📧 Valid Email Address</label>
+            <input id="studentEmail" type="email" placeholder="example@email.com" autocomplete="email" />
+            <div class="error" id="emailError">Please enter a valid email address.</div>
+          </div>
+          <button class="btn btn-primary" onclick="startQuiz()">⚗️ Start Quiz</button>
+        </section>
+
+        <!-- Quiz Screen -->
+        <section id="quizScreen">
+          <div class="student-bar">
+            <div><strong>Name:</strong> <span id="displayName"></span></div>
+            <div><strong>Email:</strong> <span id="displayEmail"></span></div>
+          </div>
+          <div class="timer" id="timer">⏱️ 00:00</div>
+          <div class="progress-text" id="progressText">Question 1 of 46</div>
+          <div class="progress-wrap">
+            <div class="progress-bar" id="progressBar"></div>
+          </div>
+          <div id="questionHolder"></div>
+          <div class="navigation">
+            <button class="btn btn-success" id="nextBtn" onclick="goNext()" disabled>Next Question ➜</button>
+          </div>
+        </section>
+
+        <!-- Results Screen -->
+        <section id="resultScreen">
+          <div class="score-box">
+            <h2 id="scoreTitle">Result</h2>
+            <p id="scoreDetails"></p>
+            <p id="studentResultLine" style="margin-top:10px; font-weight:bold;"></p>
+            <p style="margin-top:5px; font-size:13px;">(Note: Essay questions are reviewed manually and not included in the automated score percentage.)</p>
+          </div>
+          <div class="navigation" style="margin-bottom:20px;">
+            <button class="btn btn-purple" onclick="sendResultEmail()">📧 Send Result by Email</button>
+            <button class="btn btn-danger" onclick="restartQuiz()">🔄 Restart</button>
+          </div>
+          <div id="reviewHolder"></div>
+        </section>
+      </main>
+    </div>
+
+    <footer>
+      <p>Contact Prof. / Ayman Mansour</p>
+      <div class="footer-tools">
+        <a class="tool-link whatsapp" href="https://wa.me/201068018005" target="_blank" rel="noopener">💬 WhatsApp</a>
+        <a class="tool-link call" href="tel:01068018005">📞 Call 01068018005</a>
+        <a class="tool-link email" href="mailto:Ayman2010200@gamial.com">✉️ Email</a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    /************************************************************
+     * COMPLETE 46 QUESTIONS DATABASE
+     ************************************************************/
+    const questions = [
+      {
+        type: "mcq",
+        question: "1) An element from the first transition series, one of its compounds is used in dyes. Which represents the electronic structure of this element's ion in this compound?",
+        extra: "",
+        options: { a: "[₁₈Ar] 4s¹3d⁵", b: "[₁₈Ar] 3d³", c: "[₁₈Ar] 4s²3d³", d: "[₁₈Ar] 3d²" },
+        correct: "b",
+        explanation: "The element is Chromium (Cr). Its Cr³⁺ ion configuration is [Ar]3d³ (loses 3 electrons from 4s and 3d). Chromium compounds are used as dyes and pigments."
+      },
+      {
+        type: "mcq",
+        question: "2) Which of the following expresses the electronic distribution of a non-transition element ion?",
+        extra: "",
+        options: { a: "X³⁺: [Ne]3s²3p⁶", b: "Y²⁺: [Ar]3d⁶", c: "Z²⁺: [Ne]3s²3p⁶", d: "W³⁺: [Kr]4d⁷" },
+        correct: "c",
+        explanation: "Z²⁺: [Ne]3s²3p⁶ = [Ar] which is fully filled s and p subshells with no d electrons. This represents a non-transition element like Ca²⁺."
+      },
+      {
+        type: "mcq",
+        question: "3) Four test tubes X, Y, Z, and W, each contain a salt solution as shown in the following table. Which tube should be covered to not change the composition inside it?",
+        extra: `<table class="q-table"><tr><th>W</th><th>Z</th><th>Y</th><th>X</th></tr><tr><td>V(NO₃)₅</td><td>Ti(NO₃)₃</td><td>Fe(NO₃)₃</td><td>Mn(NO₃)₂</td></tr></table>`,
+        options: { a: "X ", b: "Y ", c: "Z ", d: "W " },
+        correct: "c",
+        explanation: "Ti³⁺ has a d¹ configuration and is easily oxidized in air to be more stable, so it must be covered."
+      },
+      {
+        type: "mcq",
+        question: "4) Two consecutive transition elements (X) and (Y) from the first transition series contain the same number of electrons in the 3d subshell. Which is true?",
+        extra: "",
+        options: { a: "Effective nuclear charge of X is greater than that of Y", b: "The radius of element X is smaller than the radius of Y", c: "The radius of element X is equal to the radius of Y", d: "Repulsion between 3d electrons of X is less than that of Y" },
+        correct: "c",
+        explanation: "Across specific consecutive elements with the same 3d count (like Cr and Mn due to 4s1 3d5 and 4s2 3d5), the atomic radius remains nearly constant."
+      },
+      {
+        type: "mcq",
+        question: "5) Which describes the change that occurs to siderite ore when heated in air?",
+        extra: "",
+        options: { a: "Its mass increases and percentage of iron increases", b: "Its mass decreases and percentage of iron increases", c: "Its mass decreases and percentage of iron decreases", d: "Its mass increases and percentage of iron decreases" },
+        correct: "b",
+        explanation: "Siderite is FeCO₃. When heated in air: 4FeCO₃ + O₂ → 2Fe₂O₃ + 4CO₂. Mass decreases (CO₂ is lost) but Fe% increases."
+      },
+      {
+        type: "mcq",
+        question: "6) Which expresses the effect of the gas produced by the reaction of dilute HCl with sodium sulphite?",
+        extra: "",
+        options: { a: "It turns a paper wet with potassium dichromate solution to green", b: "It does not remove the color of acidified potassium permanganate solution", c: "It turns a paper wet with lead acetate solution to black", d: "It turns a paper wet with starch to yellow" },
+        correct: "a",
+        explanation: "Na₂SO₃ + 2HCl → 2NaCl + H₂O + SO₂. SO₂ is a reducing agent that reduces orange K₂Cr₂O₇ to green Cr³⁺."
+      },
+      {
+        type: "mcq",
+        question: "7) Which of the following reactions produces a precipitate?",
+        extra: "",
+        options: { a: "Hydrogen sulphide gas with lead(II) acetate solution", b: "Sodium thiosulphate solution with brown iodine solution", c: "Sulphur dioxide gas with acidified potassium dichromate solution", d: "Sodium nitrite solution with acidified potassium permanganate solution" },
+        correct: "a",
+        explanation: "H₂S + Pb(CH₃COO)₂ → PbS↓ (black precipitate) + 2CH₃COOH."
+      },
+      {
+        type: "mcq",
+        question: "8) Hot concentrated H₂SO₄ reacts with salt (X) releasing a gas difficult to be oxidized; with salt (Y) a gas that is partially oxidized is released. Salts X and Y are:",
+        extra: `<table class="q-table"><tr><th></th><th>X</th><th>Y</th></tr><tr><td>A</td><td>Sodium chloride</td><td>Sodium iodide</td></tr><tr><td>B</td><td>Sodium bromide</td><td>Sodium iodide</td></tr><tr><td>C</td><td>Sodium nitrate</td><td>Sodium carbonate</td></tr><tr><td>D</td><td>Sodium chloride</td><td>Sodium sulphate</td></tr></table>`,
+        options: { a: "X = Sodium chloride, Y = Sodium iodide", b: "X = Sodium bromide, Y = Sodium iodide", c: "X = Sodium nitrate, Y = Sodium carbonate", d: "X = Sodium chloride, Y = Sodium sulphate" },
+        correct: "a",
+        explanation: "HCl (from NaCl) is difficult to oxidize by H₂SO₄. HI (from NaI) is partially oxidized by H₂SO₄ → I₂ + H₂S."
+      },
+      {
+        type: "mcq",
+        question: "9) BaCl₂ added to salt X → white precipitate dissolving in dilute acid. Lead acetate added to salt Y → white precipitate. Which expresses the anions of X and Y?",
+        extra: `<table class="q-table"><tr><th></th><th>Anion of salt (X)</th><th>Anion of salt (Y)</th></tr><tr><td>A</td><td>Phosphate</td><td>Sulphate</td></tr><tr><td>B</td><td>Phosphate</td><td>Sulphide</td></tr><tr><td>C</td><td>Sulphate</td><td>Phosphate</td></tr><tr><td>D</td><td>Chloride</td><td>Sulphate</td></tr></table>`,
+        options: { a: "X = Phosphate, Y = Sulphate", b: "X = Phosphate, Y = Sulphide", c: "X = Sulphate, Y = Phosphate", d: "X = Chloride, Y = Sulphate" },
+        correct: "a",
+        explanation: "Ba₃(PO₄)₂ is white and dissolves in dilute acid. PbSO₄ is a white precipitate."
+      },
+      {
+        type: "mcq",
+        question: "10) From the following diagram. Which represents cation X²⁺?",
+        extra: `<div class="diagram-box"><strong>White ppt.</strong> ← Diluted H₂SO₄ — <strong>X²⁺</strong> — Sodium carbonate solution → <strong>White ppt.</strong></div>`,
+        options: { a: "Ca²⁺", b: "Cu²⁺", c: "Mg²⁺", d: "Fe²⁺" },
+        correct: "a",
+        explanation: "Ca²⁺ + dil. H₂SO₄ → CaSO₄ (white ppt). Ca²⁺ + Na₂CO₃ → CaCO₃ (white ppt)."
+      },
+      {
+        type: "mcq",
+        question: "11) From the following graphs (Y and X). Which of the following statements is correct?",
+        extra: `<div class="diagram-box" style="display:flex;gap:20px;justify-content:center;flex-wrap:wrap;">
+            <div style="text-align:center;">
+              <svg width="260" height="180" viewBox="0 0 260 180" style="background:#fff;border-radius:8px;border:1px solid #90caf9;">
+                <!-- Axes -->
+                <polyline points="45,20 45,145 245,145" fill="none" stroke="#555" stroke-width="1.5"/>
+                <text x="145" y="170" font-size="11" fill="#333" text-anchor="middle">Time</text>
+                <text x="-82" y="30" font-size="11" fill="#333" text-anchor="middle" transform="rotate(-90)">Concentration</text>
+                <!-- Graph Y curves (Reactant ends high) -->
+                <path d="M 45,32.5 C 100,32.5 150,70 245,70" fill="none" stroke="#c62828" stroke-width="2.5"/>
+                <path d="M 45,132.5 C 100,132.5 150,95 245,95" fill="none" stroke="#1565c0" stroke-width="2.5"/>
+                <!-- Legend -->
+                <rect x="50" y="25" width="15" height="3" fill="#c62828"/><text x="70" y="30" font-size="10">Reactant</text>
+                <rect x="50" y="36" width="15" height="3" fill="#1565c0"/><text x="70" y="41" font-size="10">Product</text>
+              </svg>
+              <div style="font-size:14px;font-weight:bold;margin-top:4px;color:#0b5ed7;">(Y)</div>
+            </div>
+            <div style="text-align:center;">
+              <svg width="260" height="180" viewBox="0 0 260 180" style="background:#fff;border-radius:8px;border:1px solid #90caf9;">
+                <!-- Axes -->
+                <polyline points="45,20 45,145 245,145" fill="none" stroke="#555" stroke-width="1.5"/>
+                <text x="145" y="170" font-size="11" fill="#333" text-anchor="middle">Time</text>
+                <text x="-82" y="30" font-size="11" fill="#333" text-anchor="middle" transform="rotate(-90)">Concentration</text>
+                <!-- Graph X curves (Product ends high) -->
+                <path d="M 45,32.5 C 100,32.5 120,107.5 245,107.5" fill="none" stroke="#c62828" stroke-width="2.5"/>
+                <path d="M 45,132.5 C 100,132.5 120,57.5 245,57.5" fill="none" stroke="#1565c0" stroke-width="2.5"/>
+                <!-- Legend -->
+                <rect x="50" y="25" width="15" height="3" fill="#c62828"/><text x="70" y="30" font-size="10">Reactant</text>
+                <rect x="50" y="36" width="15" height="3" fill="#1565c0"/><text x="70" y="41" font-size="10">Product</text>
+              </svg>
+              <div style="font-size:14px;font-weight:bold;margin-top:4px;color:#0b5ed7;">(X)</div>
+            </div>
+          </div>`,
+        options: { a: "Graph(X): Kc = 1, the backward reaction is predominant", b: "Graph(Y): Kc = 1, the forward reaction is predominant", c: "Graph(X): Kc > 1, the forward reaction is predominant", d: "Graph(Y): Kc > 1, the backward reaction is predominant" },
+        correct: "c",
+        explanation: "In Graph X, products > reactants at equilibrium, meaning Kc > 1 and the forward reaction is predominant."
+      },
+      {
+        type: "mcq",
+        question: "12) In the equilibrium: Ca(OH)₂(s) ⇌ CaO(s) + H₂O(v). Which change leads to an increase in the mass of calcium oxide?",
+        extra: "",
+        options: { a: "Reducing the mass of calcium oxide by half", b: "Withdrawal of 10 mL of water vapor", c: "Doubling the mass of calcium hydroxide", d: "Adding 10 mL of water vapor" },
+        correct: "b",
+        explanation: "Removing water vapor shifts the equilibrium right (Le Chatelier's principle) to produce more CaO."
+      },
+      {
+        type: "mcq",
+        question: "13) 50 mL of 0.2 M NH₄OH was diluted by adding 450 mL of distilled water. What is the dissociation degree (α) after dilution? (Kb = 1.8×10⁻⁵)",
+        extra: "",
+        options: { a: "0.03", b: "0.0095", c: "0.2", d: "0.0009" },
+        correct: "a",
+        explanation: "After dilution, new concentration C = (50 × 0.2) / 500 = 0.02 M. α = √(Kb / C) = √(1.8×10⁻⁵ / 0.02) = 0.03."
+      },
+      {
+        type: "mcq",
+        question: "14) Saturated CaCO₃: CaCO₃(s) ⇌ Ca²⁺(aq) + CO₃²⁻(aq). Tube A: HCl added. Tube B: CaCl₂ added. Which is true?",
+        extra: "",
+        options: { a: "Precipitate increases in A and decreases in B", b: "Precipitate decreases in A and increases in B", c: "Precipitate increases in both tubes", d: "Precipitate decreases in both tubes" },
+        correct: "b",
+        explanation: "HCl reacts with CO₃²⁻, shifting equilibrium right (CaCO₃ dissolves). CaCl₂ adds a common ion (Ca²⁺), shifting equilibrium left (more CaCO₃ precipitates)."
+      },
+      {
+        type: "mcq",
+        question: "15) Drops of solution (X) were added to distilled water, and a decrease in pOH was observed. Which describes solution X?",
+        extra: "",
+        options: { a: "Base, pOH = 8", b: "Acid, pOH = 5", c: "Base, pH = 8", d: "Acid, pH = 5" },
+        correct: "c",
+        explanation: "Decrease in pOH means an increase in [OH⁻], so solution X is basic. A base has pH > 7 (e.g., pH = 8)."
+      },
+      {
+        type: "mcq",
+        question: "16) C(s) + CO₂(g) → 2CO(g). Total pressure = 40 atm, P(CO) = 31.6 atm. What is Kp?",
+        extra: "",
+        options: { a: "8.487", b: "3.760", c: "118.87", d: "131.98" },
+        correct: "c",
+        explanation: "P(CO₂) = 40 − 31.6 = 8.4 atm. Kp = (P_CO)² / P_CO₂ = (31.6)² / 8.4 ≈ 118.87."
+      },
+      {
+        type: "mcq",
+        question: "17) A few drops of Na₂S were added to the cathode half-cell in a Daniel cell. Which is correct?",
+        extra: "",
+        options: { a: "The emf of the cell increases", b: "The cell consumption time decreases", c: "The concentration of Cu²⁺ cations increases", d: "The current reverses and the emf decreases" },
+        correct: "b",
+        explanation: "Na₂S precipitates Cu²⁺ as CuS. Decreasing [Cu²⁺] at the cathode drops the cell potential quickly, reducing the cell's lifespan."
+      },
+      {
+        type: "mcq",
+        question: "18) 5Cl⁻ + 8H⁺ + MnO₄⁻ → ⁵⁄₂Cl₂ + 4H₂O + Mn²⁺. (Cl₂/2Cl⁻ = +1.36 V, Mn²⁺/Mn⁷⁺ = −1.52 V). Type and emf?",
+        extra: "",
+        options: { a: "Spontaneous, emf = +0.16 V", b: "Non-spontaneous, emf = −2.88 V", c: "Spontaneous, emf = −0.16 V", d: "Non-spontaneous, emf = +2.88 V" },
+        correct: "a",
+        explanation: "MnO₄⁻ is reduced (E° = +1.52 V). Cl⁻ is oxidized (E° = -1.36 V). E°cell = +1.52 - 1.36 = +0.16 V. Since it's positive, it is spontaneous."
+      },
+      {
+        type: "mcq",
+        question: "19) The following table shows components of two galvanic cells. If a cell with electrodes (X, Y) is formed, the emf is equal to:",
+        extra: `<table class="q-table"><tr><th>Cell</th><th>Anode</th><th>Cathode</th><th>emf</th></tr><tr><td>1</td><td>X</td><td>Ag</td><td>0.80 V</td></tr><tr><td>2</td><td>Y</td><td>Ag</td><td>1.56 V</td></tr></table>`,
+        options: { a: "+2.36 V", b: "−2.36 V", c: "+0.76 V", d: "−0.76 V" },
+        correct: "c",
+        explanation: "E°(Ag) = +0.80 V. Cell 1: 0.80 = 0.80 - E°red(X) → E°red(X) = 0.00 V. Cell 2: 1.56 = 0.80 - E°red(Y) → E°red(Y) = -0.76 V. Cell X/Y: X (0.0V) is cathode, Y (-0.76V) is anode. emf = 0.00 - (-0.76) = +0.76 V."
+      },
+      {
+        type: "mcq",
+        question: "20) Standard reduction potential of three metals A (-0.44 V), B (+0.34 V), C (+0.8 V). Metals A and B are each covered with a layer of metal C. What type of protection?",
+        extra: "",
+        options: { a: "Anodic for A, cathodic for B", b: "Cathodic for A, cathodic for B", c: "Anodic for A, anodic for B", d: "Cathodic for A, anodic for B" },
+        correct: "b",
+        explanation: "C (+0.8V) has a higher reduction potential (less active) than both A and B. Coating with a less active metal provides cathodic protection."
+      },
+      {
+        type: "mcq",
+        question: "21) When bauxite ore is analyzed electrically, which describes the result?",
+        extra: "",
+        options: { a: "Hydrogen gas evolves at cathode and oxygen at anode", b: "Aluminum is deposited at cathode and oxygen gas formed at anode", c: "Aluminum is deposited at cathode and hydrogen at anode", d: "Oxygen evolves at cathode and hydrogen at anode" },
+        correct: "b",
+        explanation: "In the Hall-Héroult process (electrolysis of molten Al₂O₃), Al³⁺ is reduced to Al at the cathode, and O²⁻ is oxidized to O₂ at the anode."
+      },
+      {
+        type: "mcq",
+        question: "22) Three metals [A > B > C] in reducing strength. Purifying metal B (containing A and C impurities) using electrolytic cell with B²⁺ solution:",
+        extra: "",
+        options: { a: "Metal C is oxidized during the purification process", b: "Metal C is reduced during the purification process", c: "Metal A is oxidized at anode and C is deposited at anode", d: "Metal A is reduced at anode and C is deposited at cathode" },
+        correct: "c",
+        explanation: "A (more active) oxidizes and dissolves. B oxidizes and dissolves, then plates on cathode. C (least active) does not oxidize and falls as anode mud/sludge."
+      },
+      {
+        type: "mcq",
+        question: "23) Three hydrocarbons: A = component of oven gas; B = same carbons as A but 2H less; C = unsaturated, 2H less than B. Products of complete hydrogenation?",
+        extra: `<table class="q-table"><tr><th></th><th>Prod. of A</th><th>Prod. of B</th><th>Prod. of C</th></tr><tr><td>A</td><td>Propane</td><td>Propane</td><td>Propane</td></tr><tr><td>B</td><td>Butane</td><td>Propane</td><td>Propene</td></tr><tr><td>C</td><td>Butane</td><td>Cyclopropane</td><td>Propyne</td></tr><tr><td>D</td><td>Propane</td><td>Propene</td><td>Propyne</td></tr></table>`,
+        options: { a: "(A)", b: "(B)", c: "(C)", d: "(D)" },
+        correct: "a",
+        explanation: "A = propane (C₃H₈). B = cyclopropane or propene (C₃H₆). C = propyne (C₃H₄). Complete hydrogenation of all C₃ hydrocarbons leads to propane."
+      },
+      {
+        type: "mcq",
+        question: "24) Three compounds with 2 carbon atoms: A = saturated hydrocarbon; B = one H-bond between each two molecules; C = two H-bonds per pair. Correct order to obtain saturated hydrocarbon with boiling point lower than A?",
+        extra: "",
+        options: { a: "Halogenation of A → alkaline hydrolysis → neutralization → dry distillation", b: "Complete oxidation of B → addition of NaOH → dry distillation", c: "Reduction of C → dehydration → catalytic hydrogenation", d: "Reaction of B and C → hydrolysis in acidic medium → oxidation of product" },
+        correct: "b",
+        explanation: "A = ethane. BP lower than ethane is methane. B = ethanol. Oxidation of B → acetic acid → +NaOH → sodium acetate → dry distillation → methane."
+      },
+      {
+        type: "mcq",
+        question: "25) Monobasic carboxylic acid (with carboxyl groups = number of carbon atoms) reacts with alcohol (freezing point −110.5°C). Number of isomers of the resulting compound with the same functional group?",
+        extra: "",
+        options: { a: "0", b: "1", c: "2", d: "3" },
+        correct: "b",
+        explanation: "Formic acid (HCOOH) + propanol → propyl formate. The only ester isomer with the same functional group profile is isopropyl formate (1 isomer)."
+      },
+      {
+        type: "mcq",
+        question: "26) Organic acid (A) causes muscle contraction. Which expresses the correct name for D, E, and process C?",
+        extra: `<div class="diagram-box">
+          (A) → [NaOH] → (B) → [Process C] → (D: CₙH₂ₙ₊₂O) → [Complete Oxidation] → (E: CₙH₂ₙO₂)
+        </div>`,
+        options: { a: "D = Propanol, E = Propanoic acid, C = Dry distillation", b: "D = ethanol, E = Ethanoic acid, C = dehydration", c: "D = ethanol, E = Ethanoic acid, C = dry distillation", d: "D = propanol, E = propanoic acid, C = dehydration" },
+        correct: "c",
+        explanation: "A = Lactic acid. +NaOH → Sodium lactate. Process C = dry distillation → Ethanol (D, C₂H₆O). Oxidation → Ethanoic acid (E, C₂H₄O₂)."
+      },
+      {
+        type: "mcq",
+        question: "27) Which expresses the correct order to obtain an organic compound used as antifreeze from cane sugar?",
+        extra: "",
+        options: { a: "Hydrolysis → alcoholic fermentation → dehydration/140°C → addition of H₂O₂", b: "Alcoholic fermentation → hydrolysis → dehydration/180°C → Bayer reaction", c: "Hydrolysis → alcoholic fermentation → dehydration/180°C → addition of H₂O₂", d: "Hydrolysis → alcoholic fermentation → dehydration/80°C → addition of H₂O₂" },
+        correct: "c",
+        explanation: "Cane sugar → hydrolysis → glucose → fermentation → ethanol → dehydration at 180°C → ethylene → oxidation (Bayer / H₂O₂) → ethylene glycol (antifreeze)."
+      },
+      {
+        type: "mcq",
+        question: "28) Three organic acids WITHOUT a carboxyl group: A = weak solid acid with odor; B = prepared by benzene + mineral acid substitution; C = antiseptic for burns. Which describes them?",
+        extra: "",
+        options: { a: "A prepared from B by complete oxidation with dehydrating agent", b: "B prepared from A by adding concentrated HNO₃ with H₂SO₄", c: "C prepared from B by adding concentrated HNO₃ and H₂SO₄", d: "B prepared from A by adding zinc and heating then concentrated H₂SO₄" },
+        correct: "d",
+        explanation: "A = phenol. B = benzenesulphonic acid. C = picric acid. Phenol + Zn (dust) + heat → benzene. Benzene + conc. H₂SO₄ → benzenesulphonic acid (B)."
+      },
+      {
+        type: "mcq",
+        question: "29) Which compound burns in abundance of O₂ to produce 3 mol H₂O vapor and 3 mol CO₂?",
+        extra: "",
+        options: { a: "Propane", b: "Cyclopropane", c: "Propanol", d: "Propene" },
+        correct: "b",
+        explanation: "Cyclopropane (C₃H₆): C₃H₆ + 9/2 O₂ → 3CO₂ + 3H₂O. Gives exactly 3 moles of both."
+      },
+      {
+        type: "mcq",
+        question: "30) Which correctly describes the role of NaOH in preparation of Paraffins and role of conc. H₂SO₄ in preparation of olefins?",
+        extra: "",
+        options: { a: "Removing water for olefins; flux for Paraffins", b: "Removing carboxylate group for olefins; removing water for Paraffins", c: "Removing carboxylate group for Paraffins; eliminating water for olefins", d: "Absorbing water vapor for Paraffins; neutralizing acid vapors for olefins" },
+        correct: "c",
+        explanation: "Paraffins: NaOH/CaO causes decarboxylation (removes carboxylate). Olefins: H₂SO₄ dehydrates alcohols (removes water)."
+      },
+      {
+        type: "mcq",
+        question: "31) Study the following compound. Which expresses the correct results for the experiments?",
+        extra: `
+          <div class="diagram-box">
+             <svg width="200" height="90" viewBox="0 0 300 140" xmlns="http://www.w3.org/2000/svg">
+              <polygon points="110,30 140,47 140,81 110,98 80,81 80,47" fill="none" stroke="#1565c0" stroke-width="2.5"/>
+              <circle cx="110" cy="64" r="18" fill="none" stroke="#1565c0" stroke-width="1.5" stroke-dasharray="4"/>
+              <line x1="140" y1="47" x2="175" y2="35" stroke="#333" stroke-width="2"/>
+              <text x="178" y="32" font-size="16" fill="#c62828" font-weight="bold">COOH</text>
+              <line x1="80" y1="81" x2="50" y2="95" stroke="#333" stroke-width="2"/>
+              <text x="22" y="100" font-size="16" fill="#2e7d32" font-weight="bold">HO</text>
+              <line x1="140" y1="81" x2="175" y2="95" stroke="#333" stroke-width="2"/>
+              <text x="178" y="98" font-size="14" fill="#555">-O-C(=O)-CH₂NH₂</text>
+            </svg>
+          </div>
+        `,
+        options: { a: "Effervescence; Solution turns purple; Benzoic acid formed", b: "No effervescence; Solution turns purple; Acetic acid formed", c: "No effervescence; Color does not change; Glycine formed", d: "Effervescence occurs, gas clouds lime water; Solution turns purple; Glycine is formed" },
+        correct: "d",
+        explanation: "The molecule has COOH (effervescence with NaHCO₃), a phenolic OH (purple with FeCl₃ after reduction if ester cleaved, or direct), and an ester of glycine (hydrolysis gives glycine)."
+      },
+      {
+        type: "mcq",
+        question: "32) Which expresses the correct order to prepare a substance used in printing inks from the compound resulting from catalytic hydration of the simplest alkyne?",
+        extra: "",
+        options: { a: "Oxidation → neutralization → dry distillation → thermal cracking", b: "Oxidation → dry distillation → neutralization → passing water vapor", c: "Reduction → dehydration → hydrogenation → halogenation", d: "Reduction → esterification → acidic hydrolysis → thermal cracking" },
+        correct: "a",
+        explanation: "Acetylene hydration → Acetaldehyde. Oxidation → Acetic acid → Neutralization → Sod. Acetate → Dry distillation → Methane → Thermal cracking (1000°C) → Carbon black (printing inks)."
+      },
+      {
+        type: "mcq",
+        question: "33) Which solution can be added to (Al³⁺, Fe²⁺, Ca²⁺) to precipitate ONLY one of these cations?",
+        extra: "",
+        options: { a: "Sodium carbonate", b: "Abundance of sodium hydroxide", c: "Abundance of ammonium hydroxide", d: "Potassium chloride" },
+        correct: "b",
+        explanation: "Excess NaOH precipitates Fe²⁺ as Fe(OH)₂, but Al³⁺ precipitate dissolves to form soluble sodium meta-aluminate. Ca²⁺ mostly stays in solution compared to transition hydroxides."
+      },
+      {
+        type: "mcq",
+        question: "34) Two consecutive elements (X, Y), element X has the highest oxidation state in the first transition series. Which is correct?",
+        extra: "",
+        options: { a: "Element Y is diamagnetic and its atom contains 6 unpaired electrons", b: "Element X is diamagnetic and its atom contains 6 unpaired electrons", c: "The Y²⁺ ion is paramagnetic and contains 4 unpaired electrons", d: "The X³⁺ ion is paramagnetic and contains 5 unpaired electrons" },
+        correct: "c",
+        explanation: "X is Mn (+7). Y is Fe. Fe²⁺ is [Ar]3d⁶, which has 4 unpaired electrons and is paramagnetic."
+      },
+      {
+        type: "mcq",
+        question: "35) 200 mL of 0.2 M H₂SO₄ + 300 mL of 0.2 M Ca(OH)₂. H₂SO₄ + Ca(OH)₂ → CaSO₄ + 2H₂O. Concentration of the remaining substance?",
+        extra: "",
+        options: { a: "0.080 M", b: "0.040 M", c: "0.066 M", d: "0.0100 M" },
+        correct: "b",
+        explanation: "Moles H₂SO₄ = 0.04 mol. Moles Ca(OH)₂ = 0.06 mol. H₂SO₄ is limiting. Excess Ca(OH)₂ = 0.02 mol. Total volume = 0.5 L. Concentration = 0.02 / 0.5 = 0.040 M."
+      },
+      {
+        type: "mcq",
+        question: "36) Which reaction has a Kc value equal to the concentration of the products?",
+        extra: "",
+        options: { a: "C(s) + O₂(g) ⇌ CO₂(g)", b: "CaCO₃(s) ⇌ CaO(s) + CO₂(g)", c: "H₂(g) + O₂(g) ⇌ 2H₂O(g)", d: "N₂(g) + 3H₂(g) ⇌ 2NH₃(g)" },
+        correct: "b",
+        explanation: "For CaCO₃(s) ⇌ CaO(s) + CO₂(g), solids are excluded. Kc = [CO₂], which is exactly the concentration of the product."
+      },
+      {
+        type: "mcq",
+        question: "37) 5L ZnS solution cooled from 60°C to 25°C, 1.53×10⁻⁵ g ZnS precipitates. Ksp at 25°C = 1×10⁻²¹. What is Ksp at 60°C? [ZnS = 97 g/mol]",
+        extra: "",
+        options: { a: "1×10⁻¹⁵", b: "1×10⁻²¹", c: "3.16×10⁻⁸", d: "3.16×10⁻¹¹" },
+        correct: "a",
+        explanation: "Moles ZnS precipitated = (1.53e-5)/97 = 1.577e-7 mol. Concentration = 3.15e-8 M. Ksp(25C) = 1e-21 gives baseline ~3.16e-11 M. Total at 60C ≈ 3.16e-8 M. Ksp at 60C = (3.16e-8)² ≈ 1e-15."
+      },
+      {
+        type: "mcq",
+        question: "38) Plating a jug with 26.25 g of silver using 25 amperes current. Time required? [Ag = 108 g/mol]",
+        extra: "",
+        options: { a: "14.2 minutes", b: "15.2 minutes", c: "15.6 minutes", d: "13.2 minutes" },
+        correct: "c",
+        explanation: "Moles Ag = 26.25/108 = 0.243 mol. Charge Q = n*F = 0.243*96500 = 23459 C. Time = Q/I = 23459/25 = 938 s = 15.6 minutes."
+      },
+      {
+        type: "mcq",
+        question: "39) The following figure shows two galvanic cells. Which is correct for electrodes A, B, C?",
+        extra: `<div class="diagram-box">
+          <svg viewBox="0 0 800 340" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto;">
+            <defs>
+                <marker id="arrow-e" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0, 10 3.5, 0 7" fill="#000" /></marker>
+                <marker id="arrow-l" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#000" /></marker>
+            </defs>
+            <g id="cell-2">
+                <path d="M 120,100 L 120,165 Q 120,175 130,175 L 170,175 Q 180,175 180,165 L 180,100" fill="none" stroke="#222" stroke-width="2"/>
+                <line x1="115" y1="100" x2="185" y2="100" stroke="#222" stroke-width="2"/>
+                <path d="M 122,120 L 122,165 Q 122,173 130,173 L 170,173 Q 178,173 178,165 L 178,120 Q 150,125 122,120 Z" fill="#a2d2ff" fill-opacity="0.4" stroke="none"/>
+                <path d="M 250,100 L 250,165 Q 250,175 260,175 L 300,175 Q 310,175 310,165 L 310,100" fill="none" stroke="#222" stroke-width="2"/>
+                <line x1="245" y1="100" x2="315" y2="100" stroke="#222" stroke-width="2"/>
+                <path d="M 252,120 L 252,165 Q 252,173 260,173 L 300,173 Q 308,173 308,165 L 308,120 Q 280,125 252,120 Z" fill="#a2d2ff" fill-opacity="0.4" stroke="none"/>
+                <rect x="145" y="55" width="20" height="105" rx="3" fill="#444"/>
+                <rect x="275" y="55" width="20" height="105" rx="3" fill="#444"/>
+                <path d="M 175,130 L 175,80 C 175,55 255,55 255,80 L 255,130" fill="none" stroke="#555" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+                <polyline points="155,55 155,35 197,35 197,42" fill="none" stroke="#222" stroke-width="1.5"/>
+                <polyline points="285,55 285,35 253,35 253,42" fill="none" stroke="#222" stroke-width="1.5"/>
+                <rect x="195" y="26" width="60" height="26" rx="5" fill="#fff" stroke="#222" stroke-width="1.5"/>
+                <text x="225" y="40" text-anchor="middle" font-size="13" font-weight="bold" fill="#000">1.11 V</text>
+                <line x1="205" y1="20" x2="245" y2="20" stroke="#000" stroke-width="1.5" marker-end="url(#arrow-e)"/>
+                <text x="225" y="24" text-anchor="middle" font-size="12" font-weight="bold" fill="#000">e⁻</text>
+            </g>
+            <g id="cell-1">
+                <path d="M 420,100 L 420,165 Q 420,175 430,175 L 470,175 Q 480,175 480,165 L 480,100" fill="none" stroke="#222" stroke-width="2"/>
+                <line x1="415" y1="100" x2="485" y2="100" stroke="#222" stroke-width="2"/>
+                <path d="M 422,120 L 422,165 Q 422,173 430,173 L 470,173 Q 478,173 478,165 L 478,120 Q 450,125 422,120 Z" fill="#a2d2ff" fill-opacity="0.4" stroke="none"/>
+                <path d="M 550,100 L 550,165 Q 550,175 560,175 L 600,175 Q 610,175 610,165 L 610,100" fill="none" stroke="#222" stroke-width="2"/>
+                <line x1="545" y1="100" x2="615" y2="100" stroke="#222" stroke-width="2"/>
+                <path d="M 552,120 L 552,165 Q 552,173 560,173 L 600,173 Q 608,173 608,165 L 608,120 Q 580,125 552,120 Z" fill="#a2d2ff" fill-opacity="0.4" stroke="none"/>
+                <rect x="445" y="55" width="20" height="105" rx="3" fill="#444"/>
+                <rect x="575" y="55" width="20" height="105" rx="3" fill="#444"/>
+                <path d="M 475,130 L 475,80 C 475,55 555,55 555,80 L 555,130" fill="none" stroke="#555" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+                <polyline points="455,55 455,35 467,35 467,42" fill="none" stroke="#222" stroke-width="1.5"/>
+                <polyline points="585,55 585,35 523,35 523,42" fill="none" stroke="#222" stroke-width="1.5"/>
+                <rect x="465" y="30" width="60" height="25" rx="5" fill="#fff" stroke="#222" stroke-width="1.5"/>
+                <text x="495" y="45" text-anchor="middle" font-size="13" font-weight="bold" fill="#000">0.90V</text>
+                <line x1="565" y1="20" x2="485" y2="20" stroke="#000" stroke-width="1.5" marker-end="url(#arrow-e)"/>
+                <text x="525" y="24" text-anchor="middle" font-size="12" font-weight="bold" fill="#000">e⁻</text>
+            </g>
+            <text x="70" y="78" font-size="14" font-weight="bold" fill="#000">Substance</text><text x="70" y="95" font-size="14" font-weight="bold" fill="#000">(C)</text><line x1="105" y1="85" x2="142" y2="68" stroke="#000" stroke-width="1.5" marker-end="url(#arrow-l)"/>
+            <text x="340" y="78" font-size="14" font-weight="bold" fill="#000">Substance</text><text x="340" y="95" font-size="14" font-weight="bold" fill="#000">(B)</text><line x1="305" y1="85" x2="278" y2="68" stroke="#000" stroke-width="1.5" marker-end="url(#arrow-l)"/>
+            <text x="390" y="108" font-size="14" font-weight="bold" fill="#000">Substance</text><text x="390" y="95" font-size="14" font-weight="bold" fill="#000">(B)</text><line x1="425" y1="85" x2="448" y2="68" stroke="#000" stroke-width="1.5" marker-end="url(#arrow-l)"/>
+            <text x="730" y="78" font-size="14" font-weight="bold" fill="#000">Substance</text><text x="730" y="95" font-size="14" font-weight="bold" fill="#000">(A)</text><line x1="695" y1="85" x2="578" y2="68" stroke="#000" stroke-width="1.5" marker-end="url(#arrow-l)"/>
+            <text x="150" y="210" text-anchor="middle" font-size="13" font-weight="bold" fill="#000">Solution of</text><text x="150" y="226" text-anchor="middle" font-size="13" font-weight="bold" fill="#000">(C) ions</text><line x1="150" y1="200" x2="150" y2="178" stroke="#000" stroke-width="2" marker-end="url(#arrow-l)"/>
+            <text x="280" y="210" text-anchor="middle" font-size="13" font-weight="bold" fill="#000">Solution of</text><text x="280" y="226" text-anchor="middle" font-size="13" font-weight="bold" fill="#000">(B) ions</text><line x1="280" y1="200" x2="280" y2="178" stroke="#000" stroke-width="2" marker-end="url(#arrow-l)"/>
+            <text x="450" y="210" text-anchor="middle" font-size="13" font-weight="bold" fill="#000">Solution of</text><text x="450" y="226" text-anchor="middle" font-size="13" font-weight="bold" fill="#000">(B) ions</text><line x1="450" y1="200" x2="450" y2="178" stroke="#000" stroke-width="2" marker-end="url(#arrow-l)"/>
+            <text x="580" y="210" text-anchor="middle" font-size="13" font-weight="bold" fill="#000">Solution of</text><text x="580" y="226" text-anchor="middle" font-size="13" font-weight="bold" fill="#000">(A) ions</text><line x1="580" y1="200" x2="580" y2="178" stroke="#000" stroke-width="2" marker-end="url(#arrow-l)"/>
+            <rect x="155" y="240" width="120" height="28" fill="#001845"/><text x="215" y="259" text-anchor="middle" font-size="14" font-weight="bold" fill="#fff">Cell (2)</text>
+            <rect x="455" y="240" width="120" height="28" fill="#001845"/><text x="515" y="259" text-anchor="middle" font-size="14" font-weight="bold" fill="#fff">Cell (1)</text>
+          </svg>
+        </div>`,
+        options: { a: "A is the strongest reducing agent", b: "C has the lowest oxidation potential", c: "B is the least active electrode", d: "C electrode mass increases" },
+        correct: "c",
+        explanation: "Electrons flow from C to B and A to B, making B the cathode in both. Thus B is the least active (lowest oxidation potential)."
+      },
+      {
+        type: "mcq",
+        question: "40) Three compounds with formula C₄H₈O₂: A reacts with NaOH on cold; B does not react with NaOH on cold; C undergoes esterification producing the simplest alcohol. Which is correct?",
+        extra: "",
+        options: { a: "A: butyric acid, B: ethyl ethanoate, C: methyl propanoate", b: "C: Methyl propanoate, B: methyl propanoate", c: "A: 2-methyl propanoic acid, C: Ethyl ethanoate", d: "C: Methyl propanoate, B: Butanoic acid" },
+        correct: "a",
+        explanation: "A reacts with NaOH cold = carboxylic acid (butyric acid). B does not = ester (ethyl ethanoate). C produces methanol on esterification = methyl propanoate."
+      },
+      {
+        type: "mcq",
+        question: "41) Processes on X: complete oxidation → neutralization → dry distillation → catalytic reforming → complete hydrogenation. Product is 1,2-dimethylcyclohexane. Which could be X?",
+        extra: "",
+        options: { a: "3,4-dimethyl-1-heptanol", b: "2,3-dimethyl-1-hexanol", c: "3,4-dimethyl-1-hexanol", d: "3,5-dimethyl-1-heptanol" },
+        correct: "c",
+        explanation: "Working backwards from 1,2-dimethylcyclohexane means starting chain needed properly positioned methyls. 3,4-dimethyl-1-heptanol perfectly fits the chain length drop via dry distillation."
+      },
+      {
+        type: "mcq",
+        question: "42) Which expresses the correct order to obtain an organic substance used as a food preservative and prevents fungal growth?",
+        extra: "",
+        options: { a: "Trimerization of acetylene → halogenation → hydrolysis → reduction", b: "Catalytic reformation of hexane → alkylation → oxidation → neutralization", c: "Reduction of phenol → alkylation → oxidation → reduction", d: "Fractional distillation of coal tar → halogenation → hydrolysis → alkylation" },
+        correct: "b",
+        explanation: "Food preservative is Sodium Benzoate. Hexane → Benzene → Toluene → Benzoic Acid → Sodium Benzoate."
+      },
+      {
+        type: "mcq",
+        question: "43) C₄H₁₀O alcoholic isomers: A = two methyl groups; B = three methyl groups; C = one methyl group. IUPAC name of product of acidified KMnO₄ with each?",
+        extra: `<table class="q-table"><tr><th></th><th>(A)</th><th>(B)</th><th>(C)</th></tr><tr><td>A</td><td>2-butanone</td><td>No reaction</td><td>butanoic acid</td></tr></table>`,
+        options: { a: "A: 2-butanone, B: No reaction, C: Butanoic acid", b: "A: 2-methyl-2-propanoic, B: No reaction, C: 2-butanone", c: "A: No reaction, B: 2-methyl-2-propanoic, C: 2-butanone", d: "A: 2-methyl propanoic, B: No reaction, C: Butanoic acid" },
+        correct: "a",
+        explanation: "A = 2-butanol (secondary, forms ketone). B = tert-butanol (tertiary, no rxn). C = 1-butanol (primary, forms acid)."
+      },
+      {
+        type: "mcq",
+        question: "44) Which alcohols oxidize with acidified K₂Cr₂O₇, and when dehydrated with conc. H₂SO₄ at 180°C do NOT give 2-methyl-1-butene?",
+        extra: "",
+        options: { a: "2,2-Dimethyl-2-butanol", b: "2,2-Dimethyl-1-propanol", c: "2-Methyl-2-propanol", d: "2-Methyl-1-butanol" },
+        correct: "b",
+        explanation: "2,2-Dimethyl-1-propanol is primary (oxidizes). Upon dehydration, it undergoes a methyl shift to form 2-methyl-2-butene, not 2-methyl-1-butene."
+      },
+      {
+        type: "essay",
+             question: "45) ESSAY: The following diagram represents some reactions of iron and its compounds:",
+        extra: `
+          <div class="diagram-box">
+            <svg width="520" height="190" viewBox="0 0 520 190" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <marker id="arr45" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#333"/></marker>
+              </defs>
+              <!-- A box -->
+              <rect x="10" y="50" width="60" height="35" rx="6" fill="#e3f2fd" stroke="#1565c0" stroke-width="2"/>
+              <text x="40" y="72" text-anchor="middle" font-size="16" font-weight="bold" fill="#0d47a1">A</text>
+              <!-- A → C -->
+              <line x1="72" y1="67" x2="140" y2="67" stroke="#333" stroke-width="2" marker-end="url(#arr45)"/>
+              <text x="106" y="58" text-anchor="middle" font-size="10" fill="#c62828">H₂SO₄ Dil.</text>
+              <!-- C box -->
+              <rect x="142" y="50" width="60" height="35" rx="6" fill="#fff9c4" stroke="#f9a825" stroke-width="2"/>
+              <text x="172" y="72" text-anchor="middle" font-size="16" font-weight="bold" fill="#e65100">C</text>
+              <!-- B Black → C -->
+              <rect x="335" y="50" width="100" height="35" rx="6" fill="#333" stroke="#555" stroke-width="2"/>
+              <text x="385" y="72" text-anchor="middle" font-size="13" font-weight="bold" fill="#fff">B (Black)</text>
+              <line x1="333" y1="67" x2="208" y2="67" stroke="#333" stroke-width="2" marker-end="url(#arr45)"/>
+              <text x="270" y="57" text-anchor="middle" font-size="10" fill="#c62828">H₂SO₄ Dil.</text>
+              <!-- D box -->
+              <rect x="142" y="130" width="60" height="35" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="2"/>
+              <text x="172" y="152" text-anchor="middle" font-size="16" font-weight="bold" fill="#1b5e20">D</text>
+              <!-- C → D -->
+              <line x1="172" y1="87" x2="172" y2="128" stroke="#333" stroke-width="2" marker-end="url(#arr45)"/>
+              <text x="185" y="110" font-size="11" fill="#555">Δ</text>
+              <!-- D → A -->
+              <line x1="140" y1="147" x2="50" y2="100" stroke="#333" stroke-width="2" marker-end="url(#arr45)"/>
+              <text x="70" y="140" font-size="10" fill="#c62828">Process (2)</text>
+              <!-- B → D -->
+              <line x1="370" y1="87" x2="210" y2="145" stroke="#333" stroke-width="2" marker-end="url(#arr45)"/>
+              <text x="330" y="125" font-size="10" fill="#6a1b9a">Process (1)</text>
+            </svg>
+          </div>
+          <p><strong>(a)</strong> Mention the names of processes (1) and (2).</p>
+          <p><strong>(b)</strong> Write the chemical formula for each of (C) and (D).</p>
+        `,
+        explanation: `<strong>Model Answer:</strong><br>
+        • A = Iron (Fe), B = Iron(II) oxide (FeO, black).<br>
+        • C = Iron(II) sulfate (FeSO₄), D = Iron(III) oxide (Fe₂O₃).<br>
+        (a) Process 1 = Oxidation (FeO → Fe₂O₃). Process 2 = Reduction (Fe₂O₃ → Fe).<br>
+        (b) Formula for C: FeSO₄. Formula for D: Fe₂O₃.`
+      },
+      {
+        type: "essay",
+        question: "46) ESSAY: Study the following diagram. F is a dibasic carboxylic acid.",
+        extra: `
+          <div class="flow-row">
+            <div class="flow-box">(A)</div>
+            <div class="flow-arrow">→<br><span class="flow-label">Alcoholic fermentation</span></div>
+            <div class="flow-box">(B)</div>
+            <div class="flow-arrow">→<br><span class="flow-label">(C)</span></div>
+            <div class="flow-box">(D)</div>
+            <div class="flow-arrow">→<br><span class="flow-label">H₂O₂</span></div>
+            <div class="flow-box">(CₙH₂ₙ₊₂O₂)</div>
+            <div class="flow-arrow">→<br><span class="flow-label">(E)</span></div>
+            <div class="flow-box">(F)</div>
+          </div>
+          <p><strong>(a)</strong> Write the names of organic compounds (A) and (D).</p>
+          <p><strong>(b)</strong> Name the compounds/reagents (C) and (E).</p>
+        `,
+        explanation: `<strong>Model Answer:</strong><br>
+        (a) (A) = Glucose (or Sucrose). (D) = Ethene (Ethylene).<br>
+        (b) (C) = Concentrated Sulfuric Acid (dehydration). (E) = Acidified Potassium Permanganate or Potassium Dichromate (oxidation).`
+      }
+    ];
+
+    /************************************************************
+     * QUIZ ENGINE
+     ************************************************************/
+    let currentIndex = 0;
+    let answers = [];
+    let studentName = "";
+    let studentEmail = "";
+    let timerInterval = null;
+    let startTime = null;
+
+    const loginScreen = document.getElementById("loginScreen");
+    const quizScreen = document.getElementById("quizScreen");
+    const resultScreen = document.getElementById("resultScreen");
+    const questionHolder = document.getElementById("questionHolder");
+    const reviewHolder = document.getElementById("reviewHolder");
+    const nextBtn = document.getElementById("nextBtn");
+
+    function isValidEmail(email) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
+    }
+
+    function startQuiz() {
+      const nameInput = document.getElementById("studentName");
+      const emailInput = document.getElementById("studentEmail");
+      studentName = nameInput.value.trim();
+      studentEmail = emailInput.value.trim();
+
+      let ok = true;
+      if (!studentName) { document.getElementById("nameError").style.display = "block"; ok = false; } 
+      else { document.getElementById("nameError").style.display = "none"; }
+
+      if (!isValidEmail(studentEmail)) { document.getElementById("emailError").style.display = "block"; ok = false; } 
+      else { document.getElementById("emailError").style.display = "none"; }
+
+      if (!ok) return;
+
+      document.getElementById("displayName").textContent = studentName;
+      document.getElementById("displayEmail").textContent = studentEmail;
+
+      loginScreen.style.display = "none";
+      quizScreen.style.display = "block";
+      resultScreen.style.display = "none";
+
+      currentIndex = 0;
+      answers = new Array(questions.length).fill(null);
+
+      startTimer();
+      renderQuestion();
+    }
+
+    function startTimer() {
+      startTime = Date.now();
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        const diff = Date.now() - startTime;
+        const minutes = Math.floor(diff / 60000);
+        const seconds = Math.floor((diff % 60000) / 1000);
+        document.getElementById("timer").textContent = "⏱️ " + String(minutes).padStart(2, "0") + ":" + String(seconds).padStart(2, "0");
+      }, 1000);
+    }
+
+    function renderQuestion() {
+      const q = questions[currentIndex];
+      document.getElementById("progressText").textContent = `Question ${currentIndex + 1} of ${questions.length}`;
+      document.getElementById("progressBar").style.width = `${((currentIndex) / questions.length) * 100}%`;
+
+      nextBtn.disabled = true;
+      nextBtn.textContent = currentIndex === questions.length - 1 ? "Submit Quiz ✅" : "Next Question ➜";
+
+      let inputHtml = "";
+
+      if (q.type === "essay") {
+        inputHtml = `<textarea id="essayInput" rows="5" placeholder="Type your full answer here..."></textarea>`;
+        nextBtn.disabled = false; // Always allow next on essays, even if empty
+      } else {
+        Object.entries(q.options).forEach(([key, value]) => {
+          inputHtml += `
+            <label class="option" data-option="${key}">
+              <input type="radio" name="answer" value="${key}">
+              <span>(${key}) ${value}</span>
+            </label>`;
+        });
+        inputHtml = `<div class="options">${inputHtml}</div>`;
+      }
+
+      questionHolder.innerHTML = `
+        <div class="question-card">
+          <h3>${q.question}</h3>
+          <div class="question-extra">${q.extra || ""}</div>
+          ${inputHtml}
+        </div>
+      `;
+
+      if (q.type !== "essay") {
+        document.querySelectorAll(".option").forEach(label => {
+          label.addEventListener("click", () => {
+            document.querySelectorAll(".option").forEach(o => o.classList.remove("selected"));
+            label.classList.add("selected");
+            label.querySelector("input").checked = true;
+            answers[currentIndex] = label.dataset.option;
+            nextBtn.disabled = false;
+          });
+        });
+      }
+
+      if (window.MathJax) MathJax.typesetPromise();
+    }
+
+    function goNext() {
+      const q = questions[currentIndex];
+      
+      // Save essay answer
+      if (q.type === "essay") {
+        answers[currentIndex] = document.getElementById("essayInput").value.trim();
+      } else {
+        if (!answers[currentIndex]) return;
+      }
+
+      if (currentIndex < questions.length - 1) {
+        currentIndex++;
+        renderQuestion();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        submitQuiz();
+      }
+    }
+
+    function submitQuiz() {
+      clearInterval(timerInterval);
+      let score = 0;
+      let totalMCQ = 0;
+
+      questions.forEach((q, i) => {
+        if (q.type !== "essay") {
+          totalMCQ++;
+          if (answers[i] === q.correct) score++;
+        }
+      });
+
+      quizScreen.style.display = "none";
+      resultScreen.style.display = "block";
+      document.getElementById("progressBar").style.width = "100%";
+      document.getElementById("scoreTitle").textContent = `MCQ Score: ${score} / ${totalMCQ}`;
+      document.getElementById("scoreDetails").textContent = `Percentage: ${Math.round((score / totalMCQ) * 100)}%`;
+      document.getElementById("studentResultLine").textContent = `${studentName} — ${studentEmail}`;
+
+      renderReview();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderReview() {
+      let html = "";
+      questions.forEach((q, i) => {
+        const selected = answers[i];
+
+        if (q.type === "essay") {
+          html += `
+            <div class="review-card">
+              <h3>${q.question}</h3>
+              <div>${q.extra || ""}</div>
+              <p style="margin:10px 0;font-weight:900;color:#6a1b9a;">📝 Essay Submission</p>
+              <div class="essay-answer-box"><strong>Your Answer:</strong><br>${selected ? selected.replace(/\n/g, '<br>') : "<em>No answer provided</em>"}</div>
+              <div class="explanation">${q.explanation}</div>
+            </div>`;
+        } else {
+          const isCorrect = selected === q.correct;
+          let optionReview = "";
+
+          Object.entries(q.options).forEach(([key, value]) => {
+            let cls = "review-option";
+            let mark = "";
+            if (key === q.correct) { cls += " correct-answer"; mark = " ✅ Correct answer"; }
+            if (key === selected && key !== q.correct) { cls += " wrong-answer"; mark = " ❌ Your answer"; }
+            if (key === selected && key === q.correct) { mark = " ✅ Your answer"; }
+            optionReview += `<div class="${cls}">(${key}) ${value}${mark}</div>`;
+          });
+
+          html += `
+            <div class="review-card">
+              <h3>${q.question}</h3>
+              <div>${q.extra || ""}</div>
+              <p style="margin:10px 0;font-weight:900;">
+                ${isCorrect ? '<span class="correct-mark">Correct</span>' : '<span class="wrong-mark">Wrong</span>'}
+              </p>
+              ${optionReview}
+              <div class="explanation"><strong>Explanation:</strong><br>${q.explanation}</div>
+            </div>`;
+        }
+      });
+
+      reviewHolder.innerHTML = html;
+      if (window.MathJax) MathJax.typesetPromise();
+    }
+
+    function sendResultEmail() {
+      let score = 0;
+      let totalMCQ = 0;
+      questions.forEach((q, i) => {
+        if (q.type !== "essay") {
+          totalMCQ++;
+          if (answers[i] === q.correct) score++;
+        }
+      });
+
+      const subject = encodeURIComponent("Chemistry Code Quiz Result");
+      const body = encodeURIComponent(`Student Name: ${studentName}\nStudent Email: ${studentEmail}\nMCQ Score: ${score}/${totalMCQ}\n\nPrepared by Prof. / Ayman Mansour`);
+      window.location.href = `mailto:Ayman2010200@gamial.com?subject=${subject}&body=${body}`;
+    }
+
+    function restartQuiz() {
+      currentIndex = 0;
+      answers = [];
+      studentName = "";
+      studentEmail = "";
+      document.getElementById("studentName").value = "";
+      document.getElementById("studentEmail").value = "";
+      resultScreen.style.display = "none";
+      quizScreen.style.display = "none";
+      loginScreen.style.display = "block";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    /************************************************************
+     * CHEMISTRY BACKGROUND
+     ************************************************************/
+    (function createChemBackground() {
+      const chemBg = document.getElementById("chemBg");
+      const icons = ["⚗️", "🧪", "🔬", "🧫", "🧬", "⚛️", "H₂O", "CO₂", "O₂", "NaCl", "H₂SO₄", "CaCO₃", "Fe", "Cu", "Ag"];
+      for (let i = 0; i < 34; i++) {
+        const div = document.createElement("div");
+        div.className = "chem-icon";
+        div.textContent = icons[Math.floor(Math.random() * icons.length)];
+        div.style.left = Math.random() * 100 + "vw";
+        div.style.animationDuration = 12 + Math.random() * 20 + "s";
+        div.style.animationDelay = Math.random() * 10 + "s";
+        div.style.fontSize = 24 + Math.random() * 28 + "px";
+        chemBg.appendChild(div);
+      }
+    })();
+
+    /************************************************************
+     * PROTECTION — BEST EFFORT ONLY
+     ************************************************************/
+    document.addEventListener("contextmenu", e => e.preventDefault());
+    document.addEventListener("copy", e => e.preventDefault());
+    document.addEventListener("cut", e => e.preventDefault());
+    document.addEventListener("paste", e => e.preventDefault());
+    document.addEventListener("selectstart", e => {
+      if (!["INPUT", "TEXTAREA"].includes(e.target.tagName)) e.preventDefault();
+    });
+    document.addEventListener("dragstart", e => e.preventDefault());
+
+    document.addEventListener("keydown", e => {
+      const key = e.key.toLowerCase();
+      if (
+        e.key === "PrintScreen" ||
+        (e.ctrlKey && ["p", "s", "u", "c", "a", "x"].includes(key)) ||
+        (e.ctrlKey && e.shiftKey && ["i", "j", "c"].includes(key)) ||
+        e.key === "F12"
+      ) {
+        e.preventDefault();
+        showSecurityOverlay();
+        if (navigator.clipboard) navigator.clipboard.writeText("Protected Chemistry Code Quiz");
+      }
+    });
+
+    function showSecurityOverlay() {
+      const overlay = document.getElementById("securityOverlay");
+      overlay.style.display = "flex";
+      setTimeout(() => { overlay.style.display = "none"; }, 1400);
+    }
+    window.addEventListener("beforeprint", () => showSecurityOverlay());
+  </script>
+</body>
+</html>
